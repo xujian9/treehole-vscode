@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心情打卡 - 心语树洞</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #FFF9E6, #FFE6F0);
+            min-height: 100vh;
+        }
+        
+        .mood-header {
+            background: linear-gradient(135deg, #FFB74D, #FFA726);
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .mood-header h1 {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .mood-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 20px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+        }
+        
+        .mood-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 24px;
+        }
+        
+        .mood-card h2 {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .mood-item {
+            padding: 16px;
+            background: var(--bg-elevated);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .mood-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .mood-item.selected {
+            border-color: #FFB74D;
+            background: #FFF3E0;
+        }
+        
+        .mood-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .mood-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .note-textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            margin-bottom: 20px;
+        }
+        
+        .note-textarea:focus {
+            outline: none;
+            border-color: #FFB74D;
+        }
+        
+        .checkin-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #FFB74D, #FFA726);
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+        }
+        
+        .checkin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 183, 77, 0.4);
+        }
+        
+        .ai-response {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .ai-response.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .history-item {
+            padding: 16px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .history-mood {
+            font-weight: 600;
+            color: #FFB74D;
+        }
+        
+        .history-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .history-note {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #FFB74D;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="mood-header">
+        <h1>📝 心情打卡</h1>
+        <p>记录每天的心情，AI陪你聊天</p>
+    </div>
+    
+    <div class="mood-container">
+        <div class="back-btn" onclick="window.location.href='/'">
+            ← 返回主页
+        </div>
+        
+        <!-- 打卡表单 -->
+        <div class="mood-card">
+            <h2>今天的心情如何？</h2>
+            
+            <div class="mood-grid" id="mood-grid">
+                <div class="mood-item" data-mood="开心" onclick="selectMood(this)">
+                    <div class="mood-emoji">😊</div>
+                    <div class="mood-label">开心</div>
+                </div>
+                <div class="mood-item" data-mood="难过" onclick="selectMood(this)">
+                    <div class="mood-emoji">😢</div>
+                    <div class="mood-label">难过</div>
+                </div>
+                <div class="mood-item" data-mood="疲惫" onclick="selectMood(this)">
+                    <div class="mood-emoji">😴</div>
+                    <div class="mood-label">疲惫</div>
+                </div>
+                <div class="mood-item" data-mood="平静" onclick="selectMood(this)">
+                    <div class="mood-emoji">😌</div>
+                    <div class="mood-label">平静</div>
+                </div>
+                <div class="mood-item" data-mood="焦虑" onclick="selectMood(this)">
+                    <div class="mood-emoji">😰</div>
+                    <div class="mood-label">焦虑</div>
+                </div>
+                <div class="mood-item" data-mood="兴奋" onclick="selectMood(this)">
+                    <div class="mood-emoji">🎉</div>
+                    <div class="mood-label">兴奋</div>
+                </div>
+                <div class="mood-item" data-mood="感动" onclick="selectMood(this)">
+                    <div class="mood-emoji">🥰</div>
+                    <div class="mood-label">感动</div>
+                </div>
+                <div class="mood-item" data-mood="迷茫" onclick="selectMood(this)">
+                    <div class="mood-emoji">😕</div>
+                    <div class="mood-label">迷茫</div>
+                </div>
+                <div class="mood-item" data-mood="充实" onclick="selectMood(this)">
+                    <div class="mood-emoji">💪</div>
+                    <div class="mood-label">充实</div>
+                </div>
+                <div class="mood-item" data-mood="孤独" onclick="selectMood(this)">
+                    <div class="mood-emoji">🌙</div>
+                    <div class="mood-label">孤独</div>
+                </div>
+            </div>
+            
+            <textarea class="note-textarea" id="note-textarea" placeholder="写点什么记录今天吧...（可选）" rows="3"></textarea>
+            
+            <button class="checkin-btn" onclick="submitCheckin()">打卡</button>
+            
+            <div class="ai-response" id="ai-response">
+                <strong>💛 AI陪伴：</strong>
+                <p id="ai-text"></p>
+            </div>
+        </div>
+        
+        <!-- 统计 -->
+        <div class="mood-card">
+            <h2>📊 打卡统计</h2>
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="total-checkins">0</div>
+                    <div>总打卡次数</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 历史记录 -->
+        <div class="mood-card">
+            <h2>📜 打卡历史</h2>
+            <div class="history-list" id="history-list">
+                <p style="text-align: center; color: var(--text-muted);">暂无打卡记录</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let selectedMood = null;
+        
+        function selectMood(element) {
+            document.querySelectorAll('.mood-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedMood = element.dataset.mood;
+        }
+        
+        async function submitCheckin() {
+            if (!selectedMood) {
+                alert('请先选择心情');
+                return;
+            }
+            
+            const note = document.getElementById('note-textarea').value;
+            
+            try {
+                const response = await fetch('/api/mood-checkin', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        mood: selectedMood,
+                        note: note || null
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // 显示AI回复
+                    const aiResponse = document.getElementById('ai-response');
+                    const aiText = document.getElementById('ai-text');
+                    aiText.textContent = data.ai_response;
+                    aiResponse.classList.add('show');
+                    
+                    // 刷新历史
+                    setTimeout(() => {
+                        loadHistory();
+                        loadStats();
+                    }, 500);
+                    
+                    alert('打卡成功！');
+                } else {
+                    alert(data.detail || '打卡失败');
+                }
+                
+            } catch (error) {
+                console.error('打卡失败:', error);
+                alert('打卡失败');
+            }
+        }
+        
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/mood-checkin/history');
+                const history = await response.json();
+                
+                const container = document.getElementById('history-list');
+                
+                if (history.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">暂无打卡记录</p>';
+                    return;
+                }
+                
+                const moodEmojis = {
+                    '开心': '😊', '难过': '😢', '疲惫': '😴', '平静': '😌',
+                    '焦虑': '😰', '兴奋': '🎉', '感动': '🥰', '迷茫': '😕',
+                    '充实': '💪', '孤独': '🌙'
+                };
+                
+                container.innerHTML = history.map(h => `
+                    <div class="history-item">
+                        <div class="history-header">
+                            <span class="history-mood">${moodEmojis[h.mood] || ''} ${h.mood}</span>
+                            <span class="history-time">${formatTime(h.created_at)}</span>
+                        </div>
+                        ${h.note ? `<div class="history-note">${escapeHtml(h.note)}</div>` : ''}
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('加载历史失败:', error);
+            }
+        }
+        
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/mood-checkin/stats');
+                const stats = await response.json();
+                
+                document.getElementById('total-checkins').textContent = stats.total_checkins;
+                
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+        
+        function formatTime(iso) {
+            const d = new Date(iso);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // 页面加载时获取数据
+        window.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            loadStats();
+        });
+    </script>
+</body>
+</html>

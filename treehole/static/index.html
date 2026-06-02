@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心语树洞 - 那些藏在心底的秘密，终于有了去处</title>
+    <meta name="description" content="匿名分享，寻找共鸣，给心灵一个倾诉的角落">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="main-layout">
+        <!-- 左侧导航栏 -->
+        <aside class="left-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🌳</span>
+                    <span class="logo-text">心语树洞</span>
+                </div>
+                <p class="slogan-small">给心灵一个倾诉的角落</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="app.goHome()">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </button>
+                <button class="nav-item" onclick="app.showPublish()">
+                    <span class="nav-icon">✏️</span>
+                    <span>发布</span>
+                </button>
+                <button class="nav-item" onclick="window.location.href='/drift-bottle.html'">
+                    <span class="nav-icon">🌊</span>
+                    <span>漂流瓶</span>
+                </button>
+                <button class="nav-item" onclick="window.location.href='/mood-checkin.html'">
+                    <span class="nav-icon">📝</span>
+                    <span>心情打卡</span>
+                </button>
+                <button class="nav-item" onclick="app.toggleChat()">
+                    <span class="nav-icon">💬</span>
+                    <span>小新</span>
+                </button>
+            </nav>
+            
+            <!-- 搜索框 -->
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="搜索帖子..." onkeypress="if(event.key==='Enter')app.searchPosts()">
+                <button class="search-btn" onclick="app.searchPosts()">🔍</button>
+            </div>
+            
+            <!-- 网站统计 -->
+            <div class="site-stats">
+                <h4>📊 网站统计</h4>
+                <div class="stat-item">
+                    <span class="stat-label">帖子数</span>
+                    <span class="stat-value" id="stat-posts">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">评论数</span>
+                    <span class="stat-value" id="stat-comments">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">运行天数</span>
+                    <span class="stat-value" id="stat-days">0</span>
+                </div>
+            </div>
+            
+            <!-- 登录注册 / 用户资料 -->
+            <div class="sidebar-auth" id="sidebar-auth">
+                <button class="auth-btn login" onclick="app.toggleAuthModal()">登录</button>
+                <button class="auth-btn register" onclick="app.toggleAuthModal('register')">注册</button>
+            </div>
+            
+            <!-- 已登录用户信息 -->
+            <div class="user-profile-widget hidden" id="user-profile-widget">
+                <div class="user-info-card" onclick="app.showProfile()">
+                    <div class="user-avatar" id="user-avatar-display">🌿</div>
+                    <div class="user-details">
+                        <div class="user-name" id="user-name-display">游客</div>
+                        <div class="user-bio" id="user-bio-display">点击修改资料</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="app.logout()">🚪 退出登录</button>
+            </div>
+            
+            <!-- 管理入口 -->
+            <div class="sidebar-admin">
+                <button class="admin-btn" onclick="window.location.href='/admin-login.html'">
+                    ⚙️ 管理后台
+                </button>
+            </div>
+        </aside>
+        
+        <!-- 中间主内容区 -->
+        <main class="main-content">
+            <!-- 顶部横幅 -->
+            <section class="hero-banner">
+                <div class="hero-content">
+                    <h1 class="hero-title">那些藏在心底的秘密，终于有了去处</h1>
+                    <p class="hero-subtitle">匿名分享，寻找共鸣，给心灵一个倾诉的角落</p>
+                    <div class="hero-illustration">
+                        <div class="tree-illustration">🌳</div>
+                        <div class="floating-hearts">💚 💛 💜 💙</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 分类标签 -->
+            <div class="category-tabs">
+                <button class="tab active" data-category="全部" onclick="app.filterByCategory('全部')">全部</button>
+                <button class="tab" data-category="求助" onclick="app.filterByCategory('求助')">🆘 求助</button>
+                <button class="tab" data-category="倾诉" onclick="app.filterByCategory('倾诉')">💭 倾诉</button>
+                <button class="tab" data-category="吐槽" onclick="app.filterByCategory('吐槽')">💢 吐槽</button>
+                <button class="tab" data-category="推荐" onclick="app.filterByCategory('推荐')">⭐ 推荐</button>
+                <button class="tab" data-category="心理热线" onclick="app.filterByCategory('心理热线')">📞 心理热线</button>
+            </div>
+            
+            <!-- 帖子列表 -->
+            <div class="posts-container">
+                <div class="posts-list" id="posts-list">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="load-more" id="load-more">
+                    <button class="btn-load-more" onclick="app.loadMore()">加载更多温暖</button>
+                </div>
+            </div>
+        </main>
+        
+        <!-- 右侧辅助栏 -->
+        <aside class="right-sidebar">
+            <!-- 功能说明 -->
+            <div class="widget info-widget">
+                <h3>🌿 关于树洞</h3>
+                <p>在这里，你可以匿名倾诉、分享心情、寻找共鸣。每一条秘密都会被温柔以待。</p>
+                <ul class="feature-list">
+                    <li>✨ 完全匿名，保护隐私</li>
+                    <li>💝 温暖社区，互相陪伴</li>
+                    <li>🤖 AI小新，随时聊天</li>
+                    <li>🌊 漂流瓶，随机相遇</li>
+                </ul>
+            </div>
+            
+            <!-- 穿越时光机 -->
+            <div class="widget time-machine-widget">
+                <h3>⏰ 穿越时光机</h3>
+                <input type="date" id="time-machine-date" class="date-input" onchange="app.loadPostsByDate()">
+                <p class="widget-hint">选择日期，查看那天的故事</p>
+            </div>
+            
+            <!-- 最新评论 -->
+            <div class="widget recent-comments-widget">
+                <h3>💬 最新互动</h3>
+                <div class="recent-comments-list" id="recent-comments">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+            
+            <!-- 治愈语句 -->
+            <div class="widget healing-widget">
+                <h3>💜 每日治愈</h3>
+                <div class="healing-quote" id="healing-quote">
+                    加载中...
+                </div>
+                <button class="refresh-quote-btn" onclick="app.loadHealingQuote()">🔄 换一句</button>
+            </div>
+            
+            <!-- 表情轰炸 -->
+            <div class="widget emoji-widget">
+                <h3>🎉 表情轰炸</h3>
+                <button class="emoji-bomb-btn" onclick="app.toggleEmojiBomb()">开始表情雨</button>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- 发布弹窗 - 企业级精致版 -->
+    <div class="modal-overlay hidden" id="publish-modal" onclick="app.closePublishModal(event)">
+        <div class="modal-card publish-modal-enterprise" onclick="event.stopPropagation()">
+            <!-- 顶部品牌条 -->
+            <div class="modal-brand-bar"></div>
+            
+            <button class="modal-close-enterprise" onclick="app.closePublishModal()" title="关闭">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                </svg>
+            </button>
+            
+            <h2 class="modal-title-enterprise">写下你的心事</h2>
+            <p class="modal-subtitle-enterprise">匿名分享，无人知晓你是谁</p>
+            
+            <!-- 分类选择 -->
+            <div class="category-tags-container">
+                <label class="form-label-enterprise">选择分类</label>
+                <div class="category-tags">
+                    <button class="category-tag active" data-category="全部" onclick="app.selectCategory('全部')">
+                        <span class="tag-icon">🏷️</span>
+                        <span class="tag-text">全部</span>
+                    </button>
+                    <button class="category-tag" data-category="求助" onclick="app.selectCategory('求助')">
+                        <span class="tag-icon">🆘</span>
+                        <span class="tag-text">求助</span>
+                    </button>
+                    <button class="category-tag" data-category="倾诉" onclick="app.selectCategory('倾诉')">
+                        <span class="tag-icon">💬</span>
+                        <span class="tag-text">倾诉</span>
+                    </button>
+                    <button class="category-tag" data-category="吐槽" onclick="app.selectCategory('吐槽')">
+                        <span class="tag-icon">😤</span>
+                        <span class="tag-text">吐槽</span>
+                    </button>
+                    <button class="category-tag" data-category="推荐" onclick="app.selectCategory('推荐')">
+                        <span class="tag-icon">⭐</span>
+                        <span class="tag-text">推荐</span>
+                    </button>
+                    <button class="category-tag" data-category="心理热线" onclick="app.selectCategory('心理热线')">
+                        <span class="tag-icon">📞</span>
+                        <span class="tag-text">心理热线</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 内容输入 -->
+            <div class="input-section">
+                <label class="form-label-enterprise">你的心事</label>
+                <div class="textarea-container">
+                    <textarea id="publish-content" class="enterprise-textarea" placeholder="在这里写下你的秘密、心情或随笔，没有人会知道你是谁✨" maxlength="2000" rows="8"></textarea>
+                    <span class="char-counter"><span id="char-count">0</span>/2000</span>
+                </div>
+                <p class="safety-message">放心写，这里很安全 💚</p>
+                
+                <!-- 昵称区域 -->
+                <div class="nickname-section">
+                    <div class="nickname-input-group">
+                        <input type="text" id="nickname-input" class="nickname-input" value="星星泡饭" maxlength="20" placeholder="输入你的昵称">
+                        <button class="btn-random-nickname" onclick="app.generateRandomNickname()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="3"/>
+                                <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                                <circle cx="16" cy="8" r="1.5" fill="currentColor"/>
+                                <circle cx="8" cy="16" r="1.5" fill="currentColor"/>
+                                <circle cx="16" cy="16" r="1.5" fill="currentColor"/>
+                                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                            </svg>
+                            <span>换昵称</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 图片和心情色 -->
+            <div class="two-column-layout">
+                <!-- 图片上传 -->
+                <div class="column-item">
+                    <label class="form-label-enterprise">添加图片</label>
+                    <div class="upload-card">
+                        <div class="upload-placeholder-card" id="upload-placeholder" onclick="document.getElementById('image-input').click()">
+                            <svg class="upload-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span class="upload-card-text">点击添加图片</span>
+                            <span class="upload-card-hint">支持 JPG/PNG/GIF，最大 5MB</span>
+                        </div>
+                        <div class="image-preview-card hidden" id="image-preview">
+                            <img id="preview-img" src="" alt="预览">
+                            <button class="remove-image-card" onclick="app.removeImage()">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="app.handleImageSelect(event)">
+                    </div>
+                </div>
+                
+                <!-- 心情色选择 -->
+                <div class="column-item">
+                    <label class="form-label-enterprise">心情色</label>
+                    <div class="mood-color-picker">
+                        <button class="color-circle active" data-color="warm" style="background: #f97316" onclick="app.setColor('warm')" title="温暖橙">
+                            <span class="color-checkmark">✓</span>
+                        </button>
+                        <button class="color-circle" data-color="soft" style="background: #3b82f6" onclick="app.setColor('soft')" title="天空蓝">
+                            <span class="color-checkmark">✓</span>
+                        </button>
+                        <button class="color-circle" data-color="dream" style="background: #8b5cf6" onclick="app.setColor('dream')" title="薰衣草">
+                            <span class="color-checkmark">✓</span>
+                        </button>
+                        <button class="color-circle" data-color="forest" style="background: #10b981" onclick="app.setColor('forest')" title="薄荷绿">
+                            <span class="color-checkmark">✓</span>
+                        </button>
+                        <button class="color-circle" data-color="ocean" style="background: #eab308" onclick="app.setColor('ocean')" title="阳光黄">
+                            <span class="color-checkmark">✓</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 按钮区域 -->
+            <div class="button-group">
+                <button class="btn-enterprise-cancel" onclick="app.closePublishModal()">取消</button>
+                <button class="btn-enterprise-submit" onclick="app.submitPost()" id="publish-btn">
+                    <span class="btn-text-normal">发布</span>
+                    <span class="btn-loading hidden">
+                        <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                            <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+                        </svg>
+                        发布中...
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 登录/注册弹窗 -->
+    <div class="modal-overlay hidden" id="auth-modal" onclick="app.closeAuthModal(event)">
+        <div class="modal-card auth-modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="app.closeAuthModal()">&times;</button>
+            
+            <!-- 登录表单 -->
+            <div class="auth-form" id="login-form">
+                <div class="auth-header">
+                    <div class="auth-icon">🌳</div>
+                    <h2 class="auth-title">欢迎回来</h2>
+                    <p class="auth-subtitle">登录你的树洞账号</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">👤</span>
+                        用户名
+                    </label>
+                    <input type="text" id="login-username" class="form-input" placeholder="请输入用户名" autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">🔒</span>
+                        密码
+                    </label>
+                    <input type="password" id="login-password" class="form-input" placeholder="请输入密码" autocomplete="current-password">
+                </div>
+                
+                <button class="btn-submit btn-large" onclick="app.login()" id="login-btn">
+                    <span class="btn-icon">🚪</span>
+                    登录
+                </button>
+                
+                <div class="auth-switch">
+                    还没有账号？
+                    <button class="link-btn" onclick="app.switchAuthTab('register')">立即注册</button>
+                </div>
+            </div>
+            
+            <!-- 注册表单 -->
+            <div class="auth-form hidden" id="register-form">
+                <div class="auth-header">
+                    <div class="auth-icon">✨</div>
+                    <h2 class="auth-title">加入树洞</h2>
+                    <p class="auth-subtitle">创建你的匿名账号</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">👤</span>
+                        用户名
+                    </label>
+                    <input type="text" id="register-username" class="form-input" placeholder="请输入用户名（至少3位）" autocomplete="username">
+                    <p class="input-hint">用户名将用于登录，设置后不可修改</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">🔒</span>
+                        密码
+                    </label>
+                    <input type="password" id="register-password" class="form-input" placeholder="请输入密码（至少6位）" autocomplete="new-password">
+                    <p class="input-hint">密码至少6位，建议包含字母和数字</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">✅</span>
+                        确认密码
+                    </label>
+                    <input type="password" id="register-confirm-password" class="form-input" placeholder="请再次输入密码" autocomplete="new-password">
+                </div>
+                
+                <button class="btn-submit btn-large" onclick="app.register()" id="register-btn">
+                    <span class="btn-icon">🎉</span>
+                    注册
+                </button>
+                
+                <div class="auth-switch">
+                    已有账号？
+                    <button class="link-btn" onclick="app.switchAuthTab('login')">立即登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户资料弹窗 -->
+    <div class="modal-overlay hidden" id="profile-modal" onclick="app.closeProfileModal(event)">
+        <div class="modal-card profile-modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="app.closeProfileModal()">&times;</button>
+            <h2 class="modal-title">👤 我的资料</h2>
+            
+            <!-- 头像选择 -->
+            <div class="form-group">
+                <label class="form-label">选择头像：</label>
+                <div class="avatar-grid" id="avatar-grid">
+                    <button class="avatar-option" data-avatar="🌿" onclick="app.selectAvatar('🌿')">🌿</button>
+                    <button class="avatar-option" data-avatar="🌸" onclick="app.selectAvatar('🌸')">🌸</button>
+                    <button class="avatar-option" data-avatar="🌙" onclick="app.selectAvatar('🌙')">🌙</button>
+                    <button class="avatar-option" data-avatar="⭐" onclick="app.selectAvatar('⭐')">⭐</button>
+                    <button class="avatar-option" data-avatar="🎨" onclick="app.selectAvatar('🎨')">🎨</button>
+                    <button class="avatar-option" data-avatar="🎵" onclick="app.selectAvatar('🎵')">🎵</button>
+                    <button class="avatar-option" data-avatar="📚" onclick="app.selectAvatar('📚')">📚</button>
+                    <button class="avatar-option" data-avatar="🎭" onclick="app.selectAvatar('🎭')">🎭</button>
+                    <button class="avatar-option" data-avatar="🌈" onclick="app.selectAvatar('🌈')">🌈</button>
+                    <button class="avatar-option" data-avatar="🦋" onclick="app.selectAvatar('🦋')">🦋</button>
+                    <button class="avatar-option" data-avatar="🐱" onclick="app.selectAvatar('🐱')">🐱</button>
+                    <button class="avatar-option" data-avatar="🐶" onclick="app.selectAvatar('🐶')">🐶</button>
+                </div>
+            </div>
+            
+            <!-- 昵称修改 -->
+            <div class="form-group">
+                <label class="form-label">昵称：</label>
+                <input type="text" id="profile-nickname" class="form-input" placeholder="输入你的昵称" maxlength="20">
+                <p class="form-hint">2-20个字符，可以随时修改</p>
+            </div>
+            
+            <!-- 个性签名 -->
+            <div class="form-group">
+                <label class="form-label">个性签名：</label>
+                <textarea id="profile-bio" class="form-textarea" placeholder="写一句你的个性签名..." maxlength="100" rows="3"></textarea>
+                <p class="form-hint">最多100个字符</p>
+            </div>
+            
+            <!-- 用户信息 -->
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <span class="stat-label">加入时间</span>
+                    <span class="stat-value" id="profile-join-date">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">发帖数</span>
+                    <span class="stat-value" id="profile-post-count">0</span>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn-cancel" onclick="app.closeProfileModal()">取消</button>
+                <button class="btn-submit" onclick="app.saveProfile()" id="save-profile-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 聊天悬浮窗 -->
+    <div class="chat-fab" id="chat-fab" onclick="app.toggleChat()">
+        <div class="chat-fab-icon">💬</div>
+        <div class="chat-fab-badge" id="chat-badge" style="display:none">0</div>
+    </div>
+    
+    <!-- 聊天窗口（悬浮）- 数字人版 -->
+    <div class="chat-float-container hidden" id="chat-container">
+        <!-- 数字人展示区 -->
+        <div class="chat-character-area" id="chat-character-area">
+            <div class="character-stage" onclick="app.characterClick()">
+                <div class="character-glow"></div>
+                <div class="character-img-wrapper" id="character-img-wrapper">
+                    <img id="character-img" class="character-img idle"
+                         src="/images/character-idle.png"
+                         alt="小新" draggable="false"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                    <div class="character-img-fallback" style="display:none">🖍️</div>
+                </div>
+                <!-- 状态标签 -->
+                <div class="character-status-label" id="character-status">小新在线</div>
+            </div>
+        </div>
+
+        <div class="chat-float-header">
+            <div class="chat-float-title">
+                <div class="chat-float-avatar">
+                    <span class="avatar-emoji">🖍️</span>
+                    <span class="avatar-status"></span>
+                </div>
+                <div class="chat-float-info">
+                    <div class="chat-float-name">小新</div>
+                    <div class="chat-float-status">知心朋友 · 在线</div>
+                </div>
+            </div>
+            <div class="chat-float-actions">
+                <button class="chat-float-minimize" onclick="app.toggleChat()" title="最小化">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M2 8h12v1H2z"/>
+                    </svg>
+                </button>
+                <button class="chat-float-close" onclick="app.closeChat()" title="关闭">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="chat-float-messages" id="chat-messages">
+            <div class="chat-welcome">
+                <div class="welcome-avatar">🖍️</div>
+                <div class="welcome-text">
+                    <div class="welcome-title">嘿嘿~你好呀！</div>
+                    <div class="welcome-desc">我是小新，你的知心朋友<br>有什么心事想和我聊聊吗？💛</div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-float-input">
+            <input type="text" id="chat-input" placeholder="和小新聊聊天..." onkeypress="if(event.key==='Enter')app.sendChatMessage()">
+            <button class="chat-float-send" onclick="app.sendChatMessage()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <script src="/js/app-v2.js"></script>
+</body>
+</html>

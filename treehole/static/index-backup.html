@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>心语树洞 - 匿名倾诉，温暖相遇</title>
+    <meta name="description" content="一个极简治愈的匿名树洞，你可以倾诉秘密、分享心情，与陌生人温暖相遇。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="app-header">
+        <div class="header-inner">
+            <a href="/" class="logo" onclick="app.goHome(event)">
+                <span class="logo-icon">&#127807;</span>
+                <span class="logo-text">心语树洞</span>
+            </a>
+            <nav class="header-nav">
+                <button class="nav-btn" onclick="app.showPublish()" id="nav-publish">
+                    <span>+</span> 倾诉
+                </button>
+                <button class="nav-btn ghost" onclick="app.toggleChat()" id="nav-chat">
+                    <span>&#128172;</span> 小新
+                </button>
+                <button class="nav-btn ghost" onclick="window.location.href='/drift-bottle.html'" id="nav-drift" title="漂流瓶">
+                    <span>&#127754;</span> 漂流瓶
+                </button>
+                <button class="nav-btn ghost" onclick="window.location.href='/mood-checkin.html'" id="nav-mood" title="心情打卡">
+                    <span>&#128221;</span> 心情
+                </button>
+                <button class="nav-btn ghost" onclick="app.showHealingQuote()" id="nav-healing" title="每日治愈语句">
+                    <span>&#128156;</span> 治愈
+                </button>
+                <button class="nav-btn ghost" onclick="window.location.href='/admin-login.html'" id="nav-admin" title="管理员后台">
+                    <span>&#9881;</span> 管理
+                </button>
+                <button class="nav-btn emoji-btn" onclick="app.toggleEmojiBomb()" id="nav-emoji" title="表情轰炸">
+                    <span>&#128512;</span>
+                </button>
+                <button class="nav-btn ghost" onclick="app.toggleAuthModal()" id="nav-auth">
+                    登录
+                </button>
+                <div class="user-menu hidden" id="user-menu">
+                    <span class="user-name" id="user-name"></span>
+                    <button class="nav-btn ghost" onclick="app.logout()">退出</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="app-main">
+        <!-- 帖子广场 -->
+        <section class="page" id="page-home">
+            <!-- 每日治愈语句 - 左上角 -->
+            <div class="daily-healing" id="daily-healing">
+                <div class="healing-badge">
+                    <span class="healing-badge-icon">&#128156;</span>
+                    <span class="healing-badge-text" id="healing-badge-text">加载中...</span>
+                    <button class="healing-refresh" onclick="app.loadHealingQuote()" title="换一句">
+                        &#128260;
+                    </button>
+                </div>
+            </div>
+
+            <div class="hero">
+                <h1>这里，每句话都被温柔以待</h1>
+                <p>匿名倾诉你的秘密、心情与故事，与千万陌生人温暖相遇</p>
+                <button class="btn-primary hero-btn" onclick="app.showPublish()">
+                    写下你的心事
+                </button>
+            </div>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" data-sort="latest" onclick="app.setSort('latest')">
+                    最新
+                </button>
+                <button class="filter-btn" data-sort="hot" onclick="app.setSort('hot')">
+                    最热
+                </button>
+            </div>
+
+            <div class="posts-list" id="posts-list">
+                <!-- 动态填充 -->
+            </div>
+
+            <div class="load-more" id="load-more">
+                <button class="btn-ghost" onclick="app.loadMore()">加载更多</button>
+            </div>
+        </section>
+
+        <!-- 发布页面 -->
+        <section class="page hidden" id="page-publish">
+            <div class="publish-card">
+                <h2>写下你的心事</h2>
+                <p class="publish-subtitle">匿名发布，无人知晓你是谁</p>
+                
+                <!-- 图片上传区域 -->
+                <div class="image-upload-area" id="image-upload-area">
+                    <div class="upload-placeholder" id="upload-placeholder" onclick="document.getElementById('image-input').click()">
+                        <div class="upload-icon">&#128247;</div>
+                        <div class="upload-text">点击添加图片</div>
+                        <div class="upload-hint">支持 JPG、PNG、GIF，最大 5MB</div>
+                    </div>
+                    <div class="image-preview hidden" id="image-preview">
+                        <img id="preview-img" src="" alt="预览">
+                        <button class="remove-image" onclick="app.removeImage()">&times;</button>
+                    </div>
+                    <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="app.handleImageSelect(event)">
+                </div>
+
+                <div class="form-group">
+                    <textarea
+                        id="publish-content"
+                        class="publish-textarea"
+                        placeholder="在这里写下你的秘密、心情或随笔..."
+                        maxlength="2000"
+                        rows="8"
+                    ></textarea>
+                    <div class="textarea-footer">
+                        <span class="char-count"><span id="char-count">0</span> / 2000</span>
+                        <span class="nickname-hint" id="nickname-hint">你的昵称：<b></b></span>
+                    </div>
+                </div>
+                
+                <div class="form-group color-picker">
+                    <label>选择心情色：</label>
+                    <div class="color-options">
+                        <button class="color-dot active" data-color="warm" style="background:#F4A261" onclick="app.setColor('warm')"></button>
+                        <button class="color-dot" data-color="soft" style="background:#E9C46A" onclick="app.setColor('soft')"></button>
+                        <button class="color-dot" data-color="dream" style="background:#9B5DE5" onclick="app.setColor('dream')"></button>
+                        <button class="color-dot" data-color="forest" style="background:#2A9D8F" onclick="app.setColor('forest')"></button>
+                        <button class="color-dot" data-color="ocean" style="background:#457B9D" onclick="app.setColor('ocean')"></button>
+                    </div>
+                </div>
+                
+                <!-- 新增：时光胶囊选项 -->
+                <div class="form-group">
+                    <label class="capsule-toggle" onclick="app.toggleCapsuleOptions()">
+                        <input type="checkbox" id="capsule-checkbox">
+                        <span>🕰️ 存为时光胶囊（定时发布）</span>
+                    </label>
+                    <div class="capsule-options hidden" id="capsule-options">
+                        <input type="datetime-local" id="capsule-time" class="capsule-time-input">
+                        <p class="capsule-hint">选择未来的时间，内容将定时公开</p>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn-ghost" onclick="app.goHome()">取消</button>
+                    <button class="btn-primary" onclick="app.submitPost()" id="publish-btn">发布</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 帖子详情 -->
+        <section class="page hidden" id="page-detail">
+            <button class="back-btn" onclick="app.goHome()">&#8592; 返回广场</button>
+            <div class="detail-post" id="detail-post"></div>
+            <div class="detail-comments">
+                <h3>评论 <span id="comment-count">0</span></h3>
+                <div class="comment-form">
+                    <textarea
+                        id="comment-input"
+                        class="comment-textarea"
+                        placeholder="写下你的温柔回复..."
+                        maxlength="500"
+                        rows="3"
+                    ></textarea>
+                    <div class="comment-form-footer">
+                        <span class="nickname-hint" id="comment-nickname-hint">你的昵称：<b></b></span>
+                        <button class="btn-primary sm" onclick="app.submitComment()">回复</button>
+                    </div>
+                </div>
+                <div class="comments-list" id="comments-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部导航（移动端） -->
+    <nav class="bottom-nav">
+        <button class="bottom-nav-item active" onclick="app.goHome()">
+            <span class="icon">&#127968;</span>
+            <span>广场</span>
+        </button>
+        <button class="bottom-nav-item center" onclick="app.showPublish()">
+            <span class="icon">&#9997;</span>
+            <span>倾诉</span>
+        </button>
+        <button class="bottom-nav-item" onclick="app.toggleAuthModal()" id="bottom-auth">
+            <span class="icon">&#128100;</span>
+            <span>我的</span>
+        </button>
+        <button class="bottom-nav-item" onclick="window.location.href='/admin-login.html'" title="管理入口">
+            <span class="icon">&#9881;</span>
+            <span>管理</span>
+        </button>
+    </nav>
+
+    <!-- 登录/注册弹窗 -->
+    <div class="modal-overlay hidden" id="auth-modal" onclick="app.closeAuthModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="app.closeAuthModal()">&times;</button>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login" onclick="app.switchAuthTab('login')">登录</button>
+                <button class="auth-tab" data-tab="register" onclick="app.switchAuthTab('register')">注册</button>
+            </div>
+            <div class="auth-body">
+                <div class="auth-panel" id="panel-login">
+                    <div class="form-group">
+                        <input type="text" id="login-username" class="form-input" placeholder="用户名" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="login-password" class="form-input" placeholder="密码" autocomplete="current-password">
+                    </div>
+                    <button class="btn-primary full" onclick="app.login()">登录</button>
+                </div>
+                <div class="auth-panel hidden" id="panel-register">
+                    <div class="form-group">
+                        <input type="text" id="reg-username" class="form-input" placeholder="用户名 (3-20字符)" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="reg-password" class="form-input" placeholder="密码 (至少6位)" autocomplete="new-password">
+                    </div>
+                    <button class="btn-primary full" onclick="app.register()">注册</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 聊天窗口 -->
+    <div class="chat-container hidden" id="chat-container">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">&#129302;</div>
+                <div>
+                    <div class="chat-title">小新</div>
+                    <div class="chat-subtitle">你的知心朋友</div>
+                </div>
+            </div>
+            <button class="chat-close" onclick="app.toggleChat()">&times;</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-welcome">
+                <div class="welcome-avatar">&#129302;</div>
+                <h3>嗨，我是小新 &#128154;</h3>
+                <p>你的知心朋友，有什么想聊的吗？</p>
+                <p class="welcome-hint">无论是烦恼、开心还是随便聊聊，我都在这里陪你</p>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <textarea
+                id="chat-input"
+                class="chat-input"
+                placeholder="和小新说说话..."
+                rows="1"
+            ></textarea>
+            <button class="chat-send-btn" onclick="app.sendChat()">
+                <span>&#10148;</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 治愈语句弹窗 -->
+    <div class="modal-overlay hidden" id="healing-modal" onclick="app.closeHealingModal(event)">
+        <div class="healing-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="app.closeHealingModal()">&times;</button>
+            <div class="healing-icon">&#128156;</div>
+            <h2>今日治愈语句</h2>
+            <div class="healing-quote" id="healing-quote">加载中...</div>
+            <button class="btn-primary" onclick="app.loadHealingQuote()">换一句</button>
+        </div>
+    </div>
+
+    <!-- 表情轰炸容器 -->
+    <div class="emoji-bomb-container hidden" id="emoji-container"></div>
+
+    <script src="/js/app.js?v=20260601"></script>
+</body>
+</html>

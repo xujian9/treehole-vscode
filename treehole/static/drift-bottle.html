@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>漂流瓶 - 心语树洞</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #E0F7FA, #B2EBF2);
+            min-height: 100vh;
+        }
+        
+        .drift-header {
+            background: linear-gradient(135deg, #4DD0E1, #26C6DA);
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .drift-header h1 {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .drift-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .drift-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .matching-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 48px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .bottle-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .matching-status {
+            font-size: 1.2rem;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+        
+        .matching-btn {
+            padding: 14px 48px;
+            background: linear-gradient(135deg, #4DD0E1, #26C6DA);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .matching-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(77, 208, 225, 0.4);
+        }
+        
+        .chat-area {
+            display: none;
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #4DD0E1, #26C6DA);
+            color: #fff;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #F5F5F5;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message.mine {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #4DD0E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .message.mine .message-content {
+            background: #4DD0E1;
+            color: #fff;
+        }
+        
+        .chat-input-area {
+            padding: 16px;
+            background: #fff;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            outline: none;
+        }
+        
+        .chat-input:focus {
+            border-color: #4DD0E1;
+        }
+        
+        .send-btn {
+            padding: 12px 24px;
+            background: #4DD0E1;
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .end-chat-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #4DD0E1;
+            border: none;
+            border-radius: var(--radius-xl);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 20px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="drift-header">
+        <h1>🌊 漂流瓶</h1>
+        <p>随机匹配陌生人，开始匿名聊天</p>
+    </div>
+    
+    <div class="drift-container">
+        <div class="back-btn" onclick="window.location.href='/'">
+            ← 返回主页
+        </div>
+        
+        <!-- 匹配界面 -->
+        <div class="matching-card" id="matching-card">
+            <div class="bottle-icon">🍾</div>
+            <div class="matching-status" id="matching-status">
+                点击开始，随机匹配陌生人
+            </div>
+            <button class="matching-btn" id="match-btn" onclick="startMatching()">
+                开始匹配
+            </button>
+        </div>
+        
+        <!-- 聊天界面 -->
+        <div class="chat-area" id="chat-area">
+            <div class="chat-header">
+                <div>
+                    <strong>匿名聊天</strong>
+                    <div style="font-size: 0.8rem; opacity: 0.9;">对方身份保密</div>
+                </div>
+                <button class="end-chat-btn" onclick="endChat()">结束聊天</button>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="输入消息..." onkeypress="if(event.key==='Enter')sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let sessionId = null;
+        let pollInterval = null;
+        
+        async function startMatching() {
+            const btn = document.getElementById('match-btn');
+            const status = document.getElementById('matching-status');
+            
+            btn.disabled = true;
+            btn.textContent = '匹配中...';
+            status.textContent = '正在等待匹配...';
+            
+            try {
+                const response = await fetch('/api/drift-bottle/join', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'matched') {
+                    sessionId = data.session_id;
+                    status.textContent = '匹配成功！';
+                    setTimeout(() => showChat(), 500);
+                } else if (data.status === 'waiting') {
+                    status.textContent = '等待匹配中，请稍候...';
+                    // 轮询匹配结果
+                    pollMatching();
+                } else if (data.status === 'active') {
+                    sessionId = data.session_id;
+                    showChat();
+                }
+                
+            } catch (error) {
+                console.error('匹配失败:', error);
+                status.textContent = '匹配失败，请重试';
+                btn.disabled = false;
+                btn.textContent = '开始匹配';
+            }
+        }
+        
+        function pollMatching() {
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch('/api/drift-bottle/join', {
+                        method: 'POST'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'matched') {
+                        clearInterval(interval);
+                        sessionId = data.session_id;
+                        showChat();
+                    }
+                } catch (error) {
+                    console.error('轮询失败:', error);
+                }
+            }, 3000);
+            
+            pollInterval = interval;
+        }
+        
+        function showChat() {
+            document.getElementById('matching-card').style.display = 'none';
+            document.getElementById('chat-area').style.display = 'block';
+            
+            // 开始轮询消息
+            pollMessages();
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const content = input.value.trim();
+            
+            if (!content || !sessionId) return;
+            
+            try {
+                await fetch(`/api/drift-bottle/${sessionId}/message`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ content })
+                });
+                
+                input.value = '';
+                loadMessages();
+                
+            } catch (error) {
+                console.error('发送失败:', error);
+            }
+        }
+        
+        function pollMessages() {
+            pollInterval = setInterval(loadMessages, 2000);
+        }
+        
+        async function loadMessages() {
+            if (!sessionId) return;
+            
+            try {
+                const response = await fetch(`/api/drift-bottle/${sessionId}/messages`);
+                const messages = await response.json();
+                
+                const container = document.getElementById('chat-messages');
+                container.innerHTML = messages.map(m => `
+                    <div class="message ${m.is_mine ? 'mine' : ''}">
+                        <div class="message-avatar">${m.is_mine ? '😊' : '🎭'}</div>
+                        <div class="message-content">${escapeHtml(m.content)}</div>
+                    </div>
+                `).join('');
+                
+                container.scrollTop = container.scrollHeight;
+                
+            } catch (error) {
+                console.error('加载消息失败:', error);
+            }
+        }
+        
+        async function endChat() {
+            if (!sessionId) return;
+            
+            if (!confirm('确定要结束聊天吗？')) return;
+            
+            try {
+                await fetch(`/api/drift-bottle/${sessionId}/end`, {
+                    method: 'POST'
+                });
+                
+                if (pollInterval) clearInterval(pollInterval);
+                sessionId = null;
+                
+                alert('聊天已结束');
+                window.location.reload();
+                
+            } catch (error) {
+                console.error('结束失败:', error);
+            }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 心语树洞</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body {
+            background: var(--bg-body);
+            padding-bottom: 20px;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, var(--accent-warm), var(--accent-soft));
+            color: #fff;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .admin-header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-header h1 {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+        }
+        
+        .admin-header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .admin-btn {
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--accent-warm);
+            font-weight: 600;
+            border-radius: var(--radius-xl);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .admin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-warm);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .admin-table-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .admin-table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .admin-table-header h2 {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .admin-table th {
+            background: var(--bg-elevated);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        
+        .admin-table tr:hover {
+            background: var(--bg-elevated);
+        }
+        
+        .post-content-cell {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .admin-action-btn {
+            padding: 6px 12px;
+            margin: 0 4px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .btn-view {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+        
+        .btn-view:hover {
+            background: #BBDEFB;
+        }
+        
+        .btn-delete {
+            background: #FFE6E6;
+            color: #D32F2F;
+        }
+        
+        .btn-delete:hover {
+            background: #FFCDD2;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+        
+        .color-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: var(--radius-xl);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .color-warm { background: #FCE5CD; color: #F4A261; }
+        .color-soft { background: #FFF3CD; color: #E9C46A; }
+        .color-dream { background: #E9D5FF; color: #9B5DE5; }
+        .color-forest { background: #D1FAE5; color: #2A9D8F; }
+        .color-ocean { background: #DBEAFE; color: #457B9D; }
+        
+        .admin-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .admin-modal-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+        }
+        
+        .modal-close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+        }
+        
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+        
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .comment-item {
+            padding: 12px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .comment-nickname {
+            font-weight: 600;
+            color: var(--accent-forest);
+        }
+        
+        .comment-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .comment-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-table {
+                font-size: 0.8rem;
+            }
+            .admin-table th,
+            .admin-table td {
+                padding: 8px;
+            }
+            .post-content-cell {
+                max-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="admin-header">
+        <div class="admin-header-inner">
+            <h1>🔧 管理后台</h1>
+            <div class="admin-header-actions">
+                <button class="admin-btn" onclick="loadPosts()">🔄 刷新</button>
+                <button class="admin-btn" onclick="logout()">🚪 退出</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 统计卡片 -->
+    <div class="admin-container">
+        <div class="admin-stats" id="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-posts">0</div>
+                <div class="stat-label">总帖子数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-comments">0</div>
+                <div class="stat-label">总评论数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-likes">0</div>
+                <div class="stat-label">总点赞数</div>
+            </div>
+        </div>
+        
+        <!-- 帖子列表 -->
+        <div class="admin-table-card">
+            <div class="admin-table-header">
+                <h2>📝 帖子管理</h2>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>内容</th>
+                        <th>昵称</th>
+                        <th>颜色</th>
+                        <th>时间</th>
+                        <th>点赞</th>
+                        <th>评论</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="posts-table-body">
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="icon">⏳</div>
+                            <p>加载中...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 帖子详情模态框 -->
+    <div class="admin-modal hidden" id="post-modal" onclick="closePostModal(event)">
+        <div class="admin-modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>帖子详情</h3>
+                <button class="modal-close" onclick="closePostModal()">&times;</button>
+            </div>
+            <div id="post-detail"></div>
+        </div>
+    </div>
+    
+    <script>
+        let adminToken = localStorage.getItem('admin_token');
+        
+        // 检查登录状态
+        if (!adminToken) {
+            window.location.href = '/admin-login.html';
+        }
+        
+        // 加载帖子列表
+        async function loadPosts() {
+            try {
+                const response = await fetch(`/api/admin/posts?token=${adminToken}`);
+                
+                if (response.status === 401) {
+                    alert('登录已过期，请重新登录');
+                    logout();
+                    return;
+                }
+                
+                const posts = await response.json();
+                renderPosts(posts);
+                updateStats(posts);
+                
+            } catch (error) {
+                console.error('加载失败:', error);
+                alert('加载失败，请重试');
+            }
+        }
+        
+        // 渲染帖子列表
+        function renderPosts(posts) {
+            const tbody = document.getElementById('posts-table-body');
+            
+            if (posts.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="icon">📭</div>
+                            <p>暂无帖子</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = posts.map(post => `
+                <tr>
+                    <td>${post.id}</td>
+                    <td class="post-content-cell" title="${escapeHtml(post.content)}">
+                        ${escapeHtml(post.content.substring(0, 50))}${post.content.length > 50 ? '...' : ''}
+                    </td>
+                    <td>${escapeHtml(post.nickname)}</td>
+                    <td><span class="color-tag color-${post.color}">${getColorName(post.color)}</span></td>
+                    <td>${formatTime(post.created_at)}</td>
+                    <td>${post.likes || 0}</td>
+                    <td>${post.comment_count || 0}</td>
+                    <td>
+                        <button class="admin-action-btn btn-view" onclick="viewPost(${post.id})">查看</button>
+                        <button class="admin-action-btn btn-delete" onclick="deletePost(${post.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 更新统计
+        function updateStats(posts) {
+            document.getElementById('stat-posts').textContent = posts.length;
+            
+            const totalComments = posts.reduce((sum, p) => sum + (p.comment_count || 0), 0);
+            document.getElementById('stat-comments').textContent = totalComments;
+            
+            const totalLikes = posts.reduce((sum, p) => sum + (p.likes || 0), 0);
+            document.getElementById('stat-likes').textContent = totalLikes;
+        }
+        
+        // 查看帖子详情
+        async function viewPost(postId) {
+            try {
+                const response = await fetch(`/api/posts/${postId}`);
+                const post = await response.json();
+                
+                const detailEl = document.getElementById('post-detail');
+                detailEl.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>内容：</strong></p>
+                        <p style="padding: 12px; background: var(--bg-elevated); border-radius: 8px; line-height: 1.8;">
+                            ${escapeHtml(post.content)}
+                        </p>
+                    </div>
+                    ${post.image ? `<div style="margin-bottom: 20px;"><img src="${post.image}" style="max-width: 100%; border-radius: 8px;"></div>` : ''}
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>评论 (${post.comments ? post.comments.length : 0})：</strong></p>
+                        <div class="comment-list">
+                            ${post.comments && post.comments.length > 0 
+                                ? post.comments.map(c => `
+                                    <div class="comment-item">
+                                        <div class="comment-header">
+                                            <span class="comment-nickname">${escapeHtml(c.nickname)}</span>
+                                            <span class="comment-time">${formatTime(c.created_at)}</span>
+                                        </div>
+                                        <div class="comment-content">${escapeHtml(c.content)}</div>
+                                        <button class="admin-action-btn btn-delete" style="margin-top: 8px;" onclick="deleteComment(${c.id}, ${postId})">
+                                            删除评论
+                                        </button>
+                                    </div>
+                                `).join('')
+                                : '<p style="color: var(--text-muted); text-align: center; padding: 20px;">暂无评论</p>'
+                            }
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('post-modal').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('加载详情失败:', error);
+                alert('加载详情失败');
+            }
+        }
+        
+        // 关闭详情模态框
+        function closePostModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('post-modal').classList.add('hidden');
+        }
+        
+        // 删除帖子
+        async function deletePost(postId) {
+            if (!confirm('确定要删除这个帖子吗？此操作不可撤销。')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/admin/posts/${postId}?token=${adminToken}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('删除成功');
+                    loadPosts();
+                } else {
+                    alert('删除失败');
+                }
+            } catch (error) {
+                console.error('删除失败:', error);
+                alert('删除失败');
+            }
+        }
+        
+        // 删除评论
+        async function deleteComment(commentId, postId) {
+            if (!confirm('确定要删除这个评论吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/admin/comments/${commentId}?token=${adminToken}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('删除成功');
+                    viewPost(postId);  // 重新加载详情
+                    loadPosts();  // 刷新列表
+                } else {
+                    alert('删除失败');
+                }
+            } catch (error) {
+                console.error('删除失败:', error);
+                alert('删除失败');
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('admin_token');
+            window.location.href = '/admin-login.html';
+        }
+        
+        // 工具函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatTime(iso) {
+            const d = new Date(iso);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+        
+        function getColorName(color) {
+            const names = {
+                warm: '温暖',
+                soft: '柔和',
+                dream: '梦幻',
+                forest: '森林',
+                ocean: '海洋'
+            };
+            return names[color] || color;
+        }
+        
+        // 页面加载时获取帖子
+        window.addEventListener('DOMContentLoaded', loadPosts);
+    </script>
+</body>
+</html>
